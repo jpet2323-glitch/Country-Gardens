@@ -341,12 +341,23 @@ def build_pdf(o, cfg, path):
     tbl.setStyle(TableStyle(ts))
     story.append(tbl)
 
-    gt = Table([[_pb('GRAND TOTAL', sz=11, color=DK_GREEN, align=TA_RIGHT), '', '',
-                 _pb(money(o['total']), sz=11, color=DK_GREEN, align=TA_RIGHT)]], colWidths=CW)
-    gt.setStyle(TableStyle([('SPAN', (0, 0), (2, 0)), ('BACKGROUND', (0, 0), (-1, 0), LT_GREEN),
-                            ('LINEABOVE', (0, 0), (-1, 0), 2, DK_GREEN), ('LINEBELOW', (0, 0), (-1, 0), 2, DK_GREEN),
-                            ('TOPPADDING', (0, 0), (-1, 0), 6), ('BOTTOMPADDING', (0, 0), (-1, 0), 6)]))
-    story += [gt, Spacer(1, 0.1 * inch), _pb(e(cfg['payment_note']), sz=9, color=RED), Spacer(1, 0.1 * inch)]
+    # Count rows above the grand total so pies (and donut packs) can be checked at pickup/delivery.
+    counts = [('TOTAL PIES', o['pie_count'])]
+    if o['donuts']:
+        counts.append(('TOTAL DONUT PACKS', o['donuts']))
+    gt_rows = [[_pb(label, sz=9, color=DK_GREEN, align=TA_RIGHT), _pb(str(n), sz=9, color=DK_GREEN, align=TA_CENTER),
+                '', ''] for label, n in counts]
+    gt_rows.append([_pb('GRAND TOTAL', sz=11, color=DK_GREEN, align=TA_RIGHT), '', '',
+                    _pb(money(o['total']), sz=11, color=DK_GREEN, align=TA_RIGHT)])
+    g = len(gt_rows) - 1
+    gt = Table(gt_rows, colWidths=CW)
+    gt.setStyle(TableStyle([('LINEABOVE', (0, 0), (-1, 0), 2, DK_GREEN),
+                            ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1),
+                            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                            ('SPAN', (0, g), (2, g)), ('BACKGROUND', (0, g), (-1, g), LT_GREEN),
+                            ('LINEABOVE', (0, g), (-1, g), 1, DK_GREEN), ('LINEBELOW', (0, g), (-1, g), 2, DK_GREEN),
+                            ('TOPPADDING', (0, g), (-1, g), 6), ('BOTTOMPADDING', (0, g), (-1, g), 6)]))
+    story += [gt, Spacer(1, 0.06 * inch), _pb(e(cfg['payment_note']), sz=9, color=RED), Spacer(1, 0.06 * inch)]
 
     sig = Table([
         [_pb('CUSTOMER SIGNATURE REQUIRED', sz=9, color=DK_GREEN), '', ''],
