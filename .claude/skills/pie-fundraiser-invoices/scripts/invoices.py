@@ -236,6 +236,7 @@ def build_orders(header, rows, cfg, decisions, existing):
             'decision_note': dec.get('note', ''),
             'skip': bool(dec.get('skip')),
             'resolved': bool(dec.get('resolved')),
+            'paid': bool(dec.get('paid')),
         })
         o = orders[-1]
         o['subject'], o['body'] = email_text(o, cfg)
@@ -288,11 +289,14 @@ def build_pdf(o, cfg, path):
     iw, ih = ImageReader(LOGO).getSize()
     logo = Image(LOGO, width=1.76 * inch, height=1.76 * inch * ih / iw)
     today = dt.date.today()
-    right = Table([
+    right_rows = [
         [_pb('INVOICE', sz=22, color=DK_GREEN, align=TA_RIGHT)],
         [_p(f'Date: {today:%B} {today.day}, {today.year}', sz=8, color=GRAY_TEXT, align=TA_RIGHT)],
         [_p(f'Invoice #: {o["num"]}', sz=8, color=GRAY_TEXT, align=TA_RIGHT)],
-    ], colWidths=[W - 1.82 * inch])
+    ]
+    if o.get('paid'):
+        right_rows.append([_pb('PAID', sz=16, color=MD_GREEN, align=TA_RIGHT)])
+    right = Table(right_rows, colWidths=[W - 1.82 * inch])
     right.setStyle(TableStyle([('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
     hdr = Table([[logo, right]], colWidths=[1.82 * inch, W - 1.82 * inch])
     hdr.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'MIDDLE')]))
@@ -357,7 +361,9 @@ def build_pdf(o, cfg, path):
                             ('SPAN', (0, g), (2, g)), ('BACKGROUND', (0, g), (-1, g), LT_GREEN),
                             ('LINEABOVE', (0, g), (-1, g), 1, DK_GREEN), ('LINEBELOW', (0, g), (-1, g), 2, DK_GREEN),
                             ('TOPPADDING', (0, g), (-1, g), 6), ('BOTTOMPADDING', (0, g), (-1, g), 6)]))
-    story += [gt, Spacer(1, 0.06 * inch), _pb(e(cfg['payment_note']), sz=9, color=RED), Spacer(1, 0.06 * inch)]
+    pay_line = (_pb('PAID IN FULL. THANK YOU!', sz=9, color=MD_GREEN) if o.get('paid')
+                else _pb(e(cfg['payment_note']), sz=9, color=RED))
+    story += [gt, Spacer(1, 0.06 * inch), pay_line, Spacer(1, 0.06 * inch)]
 
     sig = Table([
         [_pb('CUSTOMER SIGNATURE REQUIRED', sz=9, color=DK_GREEN), '', ''],
