@@ -346,8 +346,9 @@ def build_pdf(o, cfg, path):
     story.append(tbl)
 
     # Count rows above the grand total so pies (and donut packs) can be checked at pickup/delivery.
-    counts = [('TOTAL PIES', o['pie_count'])]
-    if o['donuts']:
+    # Non-pie invoices (e.g. the holiday poinsettia/wreath fundraiser) pass their own count rows.
+    counts = o.get('counts') or [('TOTAL PIES', o['pie_count'])]
+    if not o.get('counts') and o['donuts']:
         counts.append(('TOTAL DONUT PACKS', o['donuts']))
     gt_rows = [[_pb(label, sz=9, color=DK_GREEN, align=TA_RIGHT), _pb(str(n), sz=9, color=DK_GREEN, align=TA_CENTER),
                 '', ''] for label, n in counts]
