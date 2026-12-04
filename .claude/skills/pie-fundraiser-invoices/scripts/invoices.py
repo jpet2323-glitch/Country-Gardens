@@ -352,6 +352,11 @@ def build_pdf(o, cfg, path):
         counts.append(('TOTAL DONUT PACKS', o['donuts']))
     gt_rows = [[_pb(label, sz=9, color=DK_GREEN, align=TA_RIGHT), _pb(str(n), sz=9, color=DK_GREEN, align=TA_CENTER),
                 '', ''] for label, n in counts]
+    # Optional sales tax: o['tax_rate'] (percent) with o['subtotal'] and o['tax']; o['total'] includes the tax.
+    if o.get('tax_rate'):
+        for label, amt in ((f'SUBTOTAL', o['subtotal']), (f'SALES TAX ({o["tax_rate"]:g}%)', o['tax'])):
+            gt_rows.append([_pb(label, sz=9, color=DK_GREEN, align=TA_RIGHT), '', '',
+                            _pb(money(amt), sz=9, color=DK_GREEN, align=TA_RIGHT)])
     gt_rows.append([_pb('GRAND TOTAL', sz=11, color=DK_GREEN, align=TA_RIGHT), '', '',
                     _pb(money(o['total']), sz=11, color=DK_GREEN, align=TA_RIGHT)])
     g = len(gt_rows) - 1
